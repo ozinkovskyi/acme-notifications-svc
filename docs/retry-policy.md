@@ -40,3 +40,7 @@ Messages in the DLQ are paged to oncall after 100 accumulate or after 24h since 
 Dispatches are NOT idempotent — re-sending the same notification twice will email the user twice. This is a deliberate trade-off: dedupe at this layer would need a Redis lookup per dispatch, and we'd rather over-deliver than under-deliver for time-sensitive notifications (2FA codes, payment confirmations).
 
 Publishers requiring at-most-once semantics MUST do their own dedupe before publishing.
+
+## Quiet hours
+
+Low-priority email notifications respect a per-user quiet-hours window (default: 21:00-08:00 local). High-priority and 2FA SMS bypass this.

@@ -1,0 +1,79 @@
+openapi: 3.1.0
+info:
+  title: Acme Notifications Service
+  version: 1.2.0
+  description: Internal — async email/SMS dispatch. Most traffic arrives via SQS, not REST.
+servers:
+  - url: http://acme-notifications-svc.internal:4004
+
+paths:
+  /notifications/send:
+    post:
+      summary: Enqueue a notification (synchronous alternative to SQS)
+      operationId: sendNotification
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SendRequest'
+      responses:
+        '202':
+          description: Queued
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  notificationId:
+                    type: string
+
+  /templates:
+    get:
+      summary: List available templates
+      operationId: listTemplates
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Template'
+
+components:
+  schemas:
+    SendRequest:
+      type: object
+      required: [channel, templateId, recipient]
+      properties:
+        channel:
+          type: string
+          enum: [email, sms]
+        templateId:
+          type: string
+        recipient:
+          type: string
+          description: email address or E.164 phone number
+        variables:
+          type: object
+          additionalProperties: true
+        priority:
+          type: string
+          enum: [low, normal, high]
+          default: normal
+    Template:
+      type: object
+      properties:
+        id:
+          type: string
+        channel:
+          type: string
+          enum: [email, sms]
+        subject:
+          type: string
+          description: email only
+        bodyPreview:
+          type: string
+          description: first 200 chars of body template
